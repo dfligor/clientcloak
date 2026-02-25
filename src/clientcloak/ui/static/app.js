@@ -71,6 +71,7 @@ async function cloakDocument(sessionId, config) {
     form.append('party_b_label', config.labelB);
     form.append('comment_mode', config.commentMode);
     form.append('strip_metadata', 'true');
+    form.append('remove_header_images', 'true');
     if (config.aliasesA && config.aliasesA.length > 0) {
         form.append('party_a_aliases', JSON.stringify(config.aliasesA));
     }

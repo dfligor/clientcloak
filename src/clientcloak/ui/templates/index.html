@@ -536,7 +536,13 @@
                 </svg>
             </div>
             <h2 class="text-xl font-bold text-navy mb-1">Document cloaked</h2>
-            <p class="text-sm text-gray-500 mb-8">Confidential information has been replaced. Your document is ready to share safely.</p>
+            <p class="text-sm text-gray-500 mb-2">Confidential information has been replaced. Your document is ready to share safely.</p>
+            <p class="text-xs text-gray-400 mb-8" x-show="result">
+                <span x-text="result?.replacements_applied || 0"></span> replacement(s)
+                <template x-if="result?.images_removed > 0">
+                    <span> · <span x-text="result.images_removed"></span> logo(s) removed</span>
+                </template>
+            </p>
 
             <!-- Download Cards -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
@@ -1193,6 +1199,7 @@ ${docxStyles}
                 form.append('party_b_label', this.getPartyBLabel());
                 form.append('comment_mode', this.commentMode);
                 form.append('strip_metadata', 'true');
+                form.append('remove_header_images', 'true');
 
                 // Send defined-term short forms so the cloaker replaces them
                 const partyALabel = this.getPartyALabel();

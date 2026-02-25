@@ -13,7 +13,7 @@ efficient lookup during text replacement.
 
 from pathlib import Path
 
-from .models import MappingFile
+from .models import ImageMapping, MappingFile
 
 
 def create_mapping(
@@ -21,6 +21,7 @@ def create_mapping(
     mappings: dict[str, str],
     party_labels: dict[str, str] | None = None,
     comment_authors: dict[str, str] | None = None,
+    images: dict[str, ImageMapping] | None = None,
 ) -> MappingFile:
     """
     Create a new mapping file from cloaking results.
@@ -33,15 +34,20 @@ def create_mapping(
             {"party_a": "Customer", "party_b": "Vendor"}.
         comment_authors: Optional dictionary of anonymous label -> original
             author name. For example: {"Reviewer A": "Jane Smith"}.
+        images: Optional dictionary of key -> ImageMapping for header/footer
+            images removed during cloaking.
 
     Returns:
         A fully populated MappingFile instance ready for serialization.
     """
+    version = "1.1" if images else "1.0"
     return MappingFile(
+        version=version,
         original_file=original_file,
         mappings=mappings,
         party_labels=party_labels or {},
         comment_authors=comment_authors or {},
+        images=images or {},
     )
 
 

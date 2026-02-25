@@ -93,6 +93,19 @@ class PartyAlias(BaseModel):
     label: str
 
 
+# --- Image Mapping ---
+
+class ImageMapping(BaseModel):
+    """An image extracted from a header/footer during cloaking."""
+    location: str  # e.g. "header1" (which header/footer part)
+    part_name: str  # ZIP path, e.g. "word/media/image1.png"
+    content_type: str  # e.g. "image/png"
+    relationship_id: str  # e.g. "rId7"
+    image_data_b64: str  # base64-encoded original image bytes
+    width_emu: int = 0  # original width in EMU units
+    height_emu: int = 0  # original height in EMU units
+
+
 # --- Mapping ---
 
 class MappingFile(BaseModel):
@@ -109,6 +122,7 @@ class MappingFile(BaseModel):
     party_labels: dict[str, str] = {}  # e.g., {"party_a": "Customer", "party_b": "Vendor"}
     mappings: dict[str, str] = {}  # placeholder -> original value
     comment_authors: dict[str, str] = {}  # anonymous label -> original author
+    images: dict[str, ImageMapping] = {}  # key -> ImageMapping for header/footer images
 
 
 # --- Cloaking ---
@@ -126,6 +140,7 @@ class CloakConfig(BaseModel):
     additional_replacements: dict[str, str] = {}  # user-confirmed entity replacements
     comment_mode: CommentMode = CommentMode.SANITIZE
     strip_metadata: bool = True
+    remove_header_images: bool = True
     gliner_threshold: float = Field(default=0.5, ge=0, le=1)
     use_gliner: bool = True
     max_ner_chars: int = 200_000  # Max chars fed to GLiNER NER (0 = unlimited)
@@ -138,4 +153,5 @@ class CloakResult(BaseModel):
     metadata_report: MetadataReport | None = None
     entities_detected: int = 0
     replacements_applied: int = 0
+    images_removed: int = 0
     output_path: str | None = None  # Actual output path (may differ from requested if filename was sanitized)

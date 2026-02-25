@@ -21,6 +21,7 @@ from .docx_handler import (
     replace_text_in_xml,
     save_document,
 )
+from .image_handler import restore_header_footer_images
 from .mapping import load_mapping
 
 logger = logging.getLogger(__name__)
@@ -102,6 +103,13 @@ def uncloak_document(
     if mapping.comment_authors:
         restore_comment_authors(output_path, output_path, mapping.comment_authors)
         logger.info("Restored %d comment author(s).", len(mapping.comment_authors))
+
+    # --- 7. Restore header/footer images ---
+    if mapping.images:
+        images_restored = restore_header_footer_images(
+            output_path, output_path, mapping.images,
+        )
+        logger.info("Restored %d header/footer image(s).", images_restored)
 
     logger.info("Uncloaked document saved to %s.", output_path)
 

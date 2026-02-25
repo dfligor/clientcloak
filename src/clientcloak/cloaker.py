@@ -24,9 +24,10 @@ from .docx_handler import (
     replace_text_in_xml,
     save_document,
 )
+from .image_handler import extract_header_footer_images, replace_header_footer_images
 from .mapping import create_mapping, get_cloak_replacements, save_mapping
 from .metadata import inspect_metadata, strip_metadata
-from .models import CloakConfig, CloakResult, DetectedEntity, MappingFile
+from .models import CloakConfig, CloakResult, DetectedEntity, ImageMapping, MappingFile
 from .security import scan_document
 
 logger = logging.getLogger(__name__)
@@ -536,6 +537,21 @@ def cloak_document(
     # --- 5. Save document, then optionally strip metadata ---
     save_document(doc, output_path)
 
+    # --- 5a. Replace header/footer images ---
+    images_removed = 0
+    image_mappings: dict[str, ImageMapping] = {}
+    if config.remove_header_images:
+        extracted = extract_header_footer_images(output_path)
+        if extracted:
+            images_removed = replace_header_footer_images(
+                output_path, output_path, extracted,
+            )
+            image_mappings = {
+                f"{img.location}/{img.relationship_id}": img
+                for img in extracted
+            }
+            logger.info("Replaced %d header/footer image(s).", images_removed)
+
     # --- 5b. Replace text in tracked changes (XML-level) ---
     # python-docx doesn't expose runs inside <w:ins>/<w:del> elements.
     # This catches originals in tracked changes, text boxes, footnotes.
@@ -583,6 +599,7 @@ def cloak_document(
         mappings=mappings,
         party_labels=party_labels,
         comment_authors=comment_authors_for_mapping,
+        images=image_mappings if image_mappings else None,
     )
     save_mapping(mapping_file, mapping_path)
     logger.info("Mapping file saved to %s.", mapping_path)
@@ -593,6 +610,7 @@ def cloak_document(
         security_findings=findings,
         metadata_report=metadata_report,
         replacements_applied=replacement_count,
+        images_removed=images_removed,
         output_path=str(output_path),
     )
 

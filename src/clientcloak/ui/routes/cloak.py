@@ -251,6 +251,7 @@ async def cloak(
     party_b_label: str = Form("Vendor"),
     comment_mode: str = Form("strip"),
     strip_metadata: bool = Form(True),
+    remove_header_images: bool = Form(True),
     party_a_aliases: str = Form("[]"),
     party_b_aliases: str = Form("[]"),
     party_a_short_forms: str = Form("[]"),
@@ -332,6 +333,7 @@ async def cloak(
         additional_replacements=parsed_additional,
         comment_mode=comment_mode_enum,
         strip_metadata=strip_metadata,
+        remove_header_images=remove_header_images,
     )
 
     output_path = session_dir / "cloaked.docx"
@@ -389,6 +391,7 @@ async def cloak(
 
     return JSONResponse(content={
         "replacements_applied": result.replacements_applied,
+        "images_removed": result.images_removed,
         "mapping_preview": mapping_preview,
         "download_url": f"/api/download/{session_id}/cloaked",
         "mapping_url": f"/api/download/{session_id}/mapping",

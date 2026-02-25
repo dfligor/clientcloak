@@ -213,6 +213,7 @@ def _handle_cloak(args: argparse.Namespace) -> int:
         party_b_aliases=party_b_aliases,
         comment_mode=CommentMode(args.comment_mode),
         strip_metadata=not args.no_strip_metadata,
+        remove_header_images=not args.no_remove_images,
         gliner_threshold=args.threshold,
         use_gliner=not args.no_gliner,
         max_ner_chars=args.max_ner_chars,
@@ -252,6 +253,8 @@ def _handle_cloak(args: argparse.Namespace) -> int:
     print(f"  Replacements applied: {result.replacements_applied}")
     if result.entities_detected > 0:
         print(f"  Entities detected:    {result.entities_detected}")
+    if result.images_removed > 0:
+        print(f"  Images replaced:      {result.images_removed}")
     print(f"  Comment mode:         {config.comment_mode.value}")
     print(f"  Metadata stripped:    {'yes' if config.strip_metadata else 'no'}")
 
@@ -442,6 +445,12 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         default=False,
         help="Skip metadata removal (metadata is stripped by default)",
+    )
+    cloak_parser.add_argument(
+        "--no-remove-images",
+        action="store_true",
+        default=False,
+        help="Skip header/footer logo removal (logos are replaced by default)",
     )
     cloak_parser.add_argument(
         "--threshold",
