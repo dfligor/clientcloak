@@ -28,7 +28,7 @@ dependencies = [
     "python-multipart>=0.0.6",
     "lxml>=5.0.0",
     "defusedxml>=0.7.0",
-    "structlog>=24.0",
+    "structlog>=25.5.0",
 ]
 
 [project.optional-dependencies]
